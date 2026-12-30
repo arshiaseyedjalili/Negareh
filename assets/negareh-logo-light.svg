@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-label="negareh 2026 semantic architectural logotype">
+  <defs>
+    <linearGradient id="bg-negareh" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF9F6"/>
+      <stop offset="100%" stop-color="#F2EFE9"/>
+    </linearGradient>
+    <linearGradient id="gold-negareh" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4A017"/>
+      <stop offset="48%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#6B4703"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="240" fill="url(#bg-negareh)"/>
+  
+  <g transform="translate(56, 60)">
+    
+        <!-- Left Persian Qalam calligraphic stroke curving into acoustic peak -->
+        <path d="M 14 78 C 8 60 16 40 30 34 C 24 46 26 58 34 62 C 38 42 42 22 50 14 L 58 22 L 50 86 C 40 98 20 98 14 78 Z" fill="url(#gold-negareh)"/>
+        <!-- Central sculpted N-formant wave in crisp ivory -->
+        <path d="M 38 92 L 38 26 L 48 26 L 78 72 L 78 26 L 88 18 L 88 94 L 78 94 L 48 48 L 48 92 Z" fill="#0B0B0D"/>
+        <!-- Right harmonic cymatic resonator curves -->
+        <path d="M 94 22 C 110 34 114 54 114 60 C 114 66 110 86 94 98 C 102 82 104 68 104 60 C 104 52 102 38 94 22 Z" fill="url(#gold-negareh)"/>
+        <path d="M 91 38 C 102 46 105 56 105 60 C 105 64 102 74 91 82" fill="none" stroke="url(#gold-negareh)" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="63" cy="14" r="4" fill="url(#gold-negareh)"/>
+  </g>
+  <g transform="translate(216, 0)">
+    
+        <text x="0" y="128" fill="#0B0B0D" font-family="'Bricolage Grotesque', Georgia, serif" font-size="50" font-weight="700" letter-spacing="6.5">NEGAREH</text>
+        <!-- Custom golden Persian acoustic reed-slash across letter A -->
+        <path d="M 164 118 Q 186 112 206 105" fill="none" stroke="url(#gold-negareh)" stroke-width="3.6" stroke-linecap="round"/>
+        <line x1="0" y1="146" x2="78" y2="146" stroke="url(#gold-negareh)" stroke-width="2.8"/>
+        <line x1="88" y1="146" x2="430" y2="146" stroke="#0B0B0D" stroke-opacity="0.16" stroke-width="1"/>
+        <text x="0" y="170" fill="#52525B" font-family="'JetBrains Mono', monospace" font-size="10.5" letter-spacing="2.2">INDIGENOUS PERSIAN OFFLINE ASR · EST. 1399 SH</text>
+  </g>
+</svg>

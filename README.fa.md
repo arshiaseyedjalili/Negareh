@@ -2,6 +2,15 @@
 
 <div align="center">
 
+<!-- WATCHTOWER_2026_LOGO -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/negareh-logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/negareh-logo-light.svg" />
+  <img alt="Negareh (نگاره) — 2026 Semantic Architectural Logotype" src="./assets/negareh-logo-dark.svg" width="540" />
+</picture>
+<br />
+
+
 <img src="./assets/negareh-hero-banner.png" width="100%" alt="نگاره — نخستین مدل بومی ایرانی تبدیل صوت به متن فارسی به سفارش شورای عالی آموزش و پرورش ایران (۱۳۹۹)" />
 
 <br />

@@ -1,5 +1,14 @@
 <div align="center">
 
+<!-- WATCHTOWER_2026_LOGO -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/negareh-logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/negareh-logo-light.svg" />
+  <img alt="Negareh (نگاره) — 2026 Semantic Architectural Logotype" src="./assets/negareh-logo-dark.svg" width="540" />
+</picture>
+<br />
+
+
 <img src="./assets/negareh-hero-banner.png" width="100%" alt="Negareh (نگاره) — Iran's First Indigenous Local Persian Speech-to-Text Model, Commissioned by the Supreme Council of Education of Iran (1399 SH)" />
 
 <br />
