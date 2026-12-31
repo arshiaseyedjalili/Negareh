@@ -42,6 +42,10 @@ asr = [
 live = [
     "sounddevice>=0.4.6",
 ]
+lm = [
+    "pyctcdecode[kenlm]>=0.4",
+    "numpy>=1.26",
+]
 vad = [
     "silero-vad>=5.0",
     "onnxruntime>=1.16",

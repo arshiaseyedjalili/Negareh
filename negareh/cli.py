@@ -18,6 +18,7 @@ from . import PROVENANCE_EN, PROVENANCE_FA, __version__
 from .core.audio import format_transcript
 from .core.engine import NegarehASREngine, inspect_architecture_config
 from .core.normalizer import audit_vocab_coverage, compute_wer_cer, load_vocab, normalize_persian_text
+from .core.lm import LMDecoderUnavailableError
 from .core.vad import SileroVADUnavailableError
 from .data.prepare import prepare_from_media_dir, read_manifest, split_manifest
 from .training.trainer import TrainConfig, build_training_plan, run_training
@@ -79,6 +80,8 @@ def cmd_info(show_vocab: bool) -> None:
 @click.option("--fp16", is_flag=True, help="Enable FP16 inference on CUDA GPUs.")
 @click.option("--min-chunk", default=8.0, show_default=True, help="Minimum silence-aware segment length (seconds, RMS backend).")
 @click.option("--max-chunk", default=20.0, show_default=True, help="Maximum segment length (seconds, both backends).")
+@click.option("--lm-path", default=None, type=click.Path(exists=True), help="Optional KenLM language model (.arpa/.binary) for pyctcdecode beam-search decoding (requires pip install 'negareh[lm]'); default is greedy CTC.")
+@click.option("--beam-width", default=100, show_default=True, type=click.IntRange(min=1), help="Beam width for KenLM beam-search decoding (only used with --lm-path).")
 @click.option(
     "--vad",
     default="rms",
@@ -96,13 +99,15 @@ def cmd_transcribe(
     fp16: bool,
     min_chunk: float,
     max_chunk: float,
+    lm_path: Optional[str],
+    beam_width: int,
     vad: str,
 ) -> None:
     """Transcribe any Persian audio or video file completely offline (TXT / SRT / VTT / JSON)."""
-    engine = NegarehASREngine(model_dir=model_dir, checkpoint_path=checkpoint, device=device, fp16=fp16)
     try:
+        engine = NegarehASREngine(model_dir=model_dir, checkpoint_path=checkpoint, device=device, fp16=fp16, lm_path=lm_path, beam_width=beam_width)
         res = engine.transcribe_file(input_path, min_chunk_s=min_chunk, max_chunk_s=max_chunk, vad=vad)
-    except SileroVADUnavailableError as exc:
+    except (SileroVADUnavailableError, LMDecoderUnavailableError, FileNotFoundError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
     formatted = format_transcript(res.segments, fmt=fmt)
 

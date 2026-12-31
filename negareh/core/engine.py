@@ -16,6 +16,7 @@ from .audio import (
     read_wav_pcm16,
     split_silence_aware,
 )
+from .lm import build_lm_decoder, decode_with_lm, ensure_lm_available
 from .normalizer import load_vocab, normalize_persian_text
 from .vad import ensure_silero_vad_available, silero_speech_segments
 
@@ -76,6 +77,8 @@ class NegarehASREngine:
         checkpoint_path: Optional[str | Path] = None,
         device: str = "auto",
         fp16: bool = False,
+        lm_path: Optional[str | Path] = None,
+        beam_width: int = 100,
     ) -> None:
         self.model_dir = Path(model_dir)
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
@@ -84,6 +87,38 @@ class NegarehASREngine:
         self.device = "cpu"
         self.model: Any = None
         self.processor: Any = None
+        # Optional KenLM beam-search decoding (see negareh.core.lm).
+        # ``lm_path=None`` keeps the default greedy CTC decode.
+        if beam_width < 1:
+            raise ValueError(f"beam_width must be at least 1, got {beam_width}.")
+        self.lm_path = Path(lm_path) if lm_path else None
+        if self.lm_path is not None:
+            # Validate here, not only in the CLI, so API users get a
+            # clear error immediately instead of after model/audio load.
+            if not self.lm_path.exists():
+                raise FileNotFoundError(
+                    f"KenLM language model file does not exist: {self.lm_path}"
+                )
+            if not self.lm_path.is_file():
+                raise ValueError(
+                    f"KenLM language model path is not a file: {self.lm_path}"
+                )
+            ensure_lm_available()
+        self.beam_width = beam_width
+        self._lm_decoder: Any = None
+
+    def _get_lm_decoder(self) -> Any:
+        """Build (once) the pyctcdecode decoder for ``self.lm_path``."""
+        if self._lm_decoder is None:
+            vocab = None
+            tokenizer = getattr(self.processor, "tokenizer", None)
+            if tokenizer is not None and hasattr(tokenizer, "get_vocab"):
+                vocab = tokenizer.get_vocab()
+            if not vocab:
+                vocab_file = self.model_dir / "vocab.json"
+                vocab = load_vocab(vocab_file if vocab_file.exists() else None)
+            self._lm_decoder = build_lm_decoder(vocab, self.lm_path)  # type: ignore[arg-type]
+        return self._lm_decoder
 
     def load(self) -> None:
         """Lazily load PyTorch Wav2Vec2ForCTC + Processor (supports .pth fine-tuned weights)."""
@@ -139,7 +174,16 @@ class NegarehASREngine:
             probs = torch.softmax(logits.float(), dim=-1)
             max_probs, pred_ids = torch.max(probs, dim=-1)
             confidence = float(max_probs.mean().item())
-            text = self.processor.batch_decode(pred_ids, skip_special_tokens=True)[0]
+            if self.lm_path is not None:
+                # Beam search over log-probabilities for the one utterance.
+                log_probs = torch.log_softmax(logits.float(), dim=-1)[0]
+                text = decode_with_lm(
+                    log_probs.cpu().numpy(),
+                    self._get_lm_decoder(),
+                    beam_width=self.beam_width,
+                )
+            else:
+                text = self.processor.batch_decode(pred_ids, skip_special_tokens=True)[0]
         return normalize_persian_text(text), confidence
 
     def transcribe_file(
@@ -163,6 +207,9 @@ class NegarehASREngine:
         if vad == "silero":
             # Fail fast on a missing 'vad' extra, before decoding any audio.
             ensure_silero_vad_available()
+        if self.lm_path is not None:
+            # Same for the 'lm' extra: no point decoding audio first.
+            ensure_lm_available()
         src = Path(media_path)
         t0 = time.perf_counter()
 

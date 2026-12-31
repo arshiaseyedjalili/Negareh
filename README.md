@@ -106,6 +106,9 @@ pip install -e ".[asr,web,parquet]"
 
 # Optional Silero VAD chunking backend (ONNX Runtime; not a mandatory dependency)
 pip install -e ".[vad]"
+
+# Optional KenLM / pyctcdecode beam-search decoder (not a mandatory dependency)
+pip install -e ".[lm]"
 ```
 
 > **Silero VAD note:** Negareh loads the Silero model through ONNX Runtime and
@@ -134,6 +137,12 @@ negareh transcribe session_budget.mp4 \
 # chunker (--vad rms). Only detected speech is transcribed; segments are
 # still capped at --max-chunk seconds. Requires: pip install 'negareh[vad]'
 negareh transcribe session_budget.mp4 --model-dir ./Model --vad silero --format srt
+
+# Optional: decode with a KenLM language model via pyctcdecode beam search
+# instead of greedy CTC argmax (the default). Requires: pip install 'negareh[lm]'
+# LM weighting (alpha/beta) is not exposed yet, so pyctcdecode's defaults
+# apply; no Persian WER numbers have been measured for this path yet.
+negareh transcribe session_budget.mp4 --model-dir ./Model --lm-path ./fa-4gram.binary --beam-width 100 --format srt
 
 # Real-time 100% offline Persian microphone dictation (terminal + rolling log file)
 negareh live --model-dir ./Model --window 6.0 --log-file live_minutes.txt
