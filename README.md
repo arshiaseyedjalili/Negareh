@@ -47,6 +47,13 @@
   <a href="https://github.com/arshiaseyedjalili"><strong>Arshia Seyedjalili ↗</strong></a> &nbsp;·&nbsp;
   <a href="https://arshiaseyedjalili.github.io/"><strong>3D AI Portfolio ↗</strong></a> &nbsp;·&nbsp;
   <a href="mailto:seyedjalili.ai@gmail.com"><strong>Contact</strong></a>
+
+
+---
+
+## Contributing
+
+Contributions are welcome! Start with a [good first issue](https://github.com/arshiaseyedjalili/Negareh/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), read [CONTRIBUTING.md](CONTRIBUTING.md), and join [Discussions](https://github.com/arshiaseyedjalili/Negareh/discussions). Comment on an issue to claim it before opening a pull request.
 </p>
 
 </div>
