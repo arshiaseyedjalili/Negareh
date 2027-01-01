@@ -122,6 +122,10 @@ class NegarehASREngine:
 
     def load(self) -> None:
         """Lazily load PyTorch Wav2Vec2ForCTC + Processor (supports .pth fine-tuned weights)."""
+        if not self.model_dir.is_dir():
+            raise FileNotFoundError("Local model missing. Set --model-dir or run negareh doctor.")
+        if self.checkpoint_path and not self.checkpoint_path.is_file():
+            raise FileNotFoundError("Local checkpoint missing. Check --checkpoint.")
         try:
             import torch
             from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
@@ -141,9 +145,9 @@ class NegarehASREngine:
         else:
             self.device = self.requested_device
 
-        source = str(self.model_dir) if self.model_dir.exists() else "masoudmzb/wav2vec2-xlsr-multilingual-53-fa"
-        self.processor = Wav2Vec2Processor.from_pretrained(source)
-        self.model = Wav2Vec2ForCTC.from_pretrained(source)
+        source = str(self.model_dir)
+        self.processor = Wav2Vec2Processor.from_pretrained(source, local_files_only=True)
+        self.model = Wav2Vec2ForCTC.from_pretrained(source, local_files_only=True)
 
         if self.checkpoint_path and self.checkpoint_path.exists():
             state = torch.load(str(self.checkpoint_path), map_location="cpu")

@@ -6,13 +6,13 @@ Welcome to **Negareh (نگاره)** — *Iran's First Indigenous Local Persian S
 ## High-Impact Ways to Contribute
 
 1. **Persian Acoustic Normalizer & Language Model Decoding (`negareh/core/normalizer.py`)**
-   - Improve Persian number-to-word verbalization, ZWNJ (`نیم‌فاصله`) edge cases, or add optional KenLM / `pyctcdecode` beam-search decoding.
+   - Improve Persian number-to-word verbalization, ZWNJ (`نیم‌فاصله`) edge cases, or benchmark the optional KenLM decoder.
 2. **Audio Pipeline & Edge Deployment (`negareh/core/audio.py`, `negareh/core/engine.py`)**
-   - Add WebRTC/Silero VAD options, ONNX Runtime accelerated inference, or speaker diarization hooks.
+   - Evaluate Silero VAD on diverse audio, ONNX Runtime accelerated inference, or speaker diarization hooks.
 3. **Training & Benchmark Scripts (`negareh/training/`, `negareh/data/`)**
    - Add dataset adapters (Common Voice FA, Mana-TTS, PESTE benchmark) or distributed multi-GPU training helpers.
-4. **Next.js 15 Architectural Pro-Audio Studio (`web/`)**
-   - Enhance live waveform scrubbing, inline Persian transcript editing, or WebSocket streaming captions.
+4. **Next.js 16 Architectural Pro-Audio Studio (`web/`)**
+   - Improve waveform navigation and keyboard workflows for long recordings.
 
 ## Local Development Setup
 
@@ -20,14 +20,14 @@ Welcome to **Negareh (نگاره)** — *Iran's First Indigenous Local Persian S
 git clone https://github.com/arshiaseyedjalili/Negareh.git
 cd Negareh
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,web]"
 pytest -v
 ```
 
-For the Next.js 15 Studio:
+For the Next.js 16 Studio:
 
 ```bash
-cd web && npm install && npm run build
+cd web && npm ci && npm test && npm run build
 ```
 
 ## Pull Request Checklist

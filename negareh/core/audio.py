@@ -47,14 +47,19 @@ def extract_wav_16k_mono(input_path: str | Path, out_wav: str | Path | None = No
         dst.parent.mkdir(parents=True, exist_ok=True)
 
     cmd = [
-        "ffmpeg", "-y", "-i", str(src),
+        "ffmpeg", "-nostdin", "-y", "-protocol_whitelist", "file,pipe", "-i", str(src),
         "-ac", "1", "-ar", str(TARGET_SAMPLE_RATE),
         "-sample_fmt", "s16", "-vn",
         str(dst),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        raise RuntimeError(f"ffmpeg conversion failed for {src}: {res.stderr[-400:]}")
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+        if res.returncode != 0:
+            raise RuntimeError(f"ffmpeg conversion failed for {src}: {res.stderr[-400:]}")
+    except Exception:
+        if out_wav is None:
+            dst.unlink(missing_ok=True)
+        raise
     return dst
 
 
@@ -103,6 +108,8 @@ def split_silence_aware(
     frame_ms: int = 50,
 ) -> List[AudioSegmentChunk]:
     """Split long-form speech into 8–20s chunks anchored on natural low-energy silence boundaries."""
+    if sample_rate <= 0 or not (1 / sample_rate <= min_chunk_s <= max_chunk_s < math.inf):
+        raise ValueError("Chunk limits must span at least one sample and min must not exceed max.")
     n = len(samples)
     if n == 0:
         return []
@@ -141,7 +148,7 @@ def split_silence_aware(
                 if frame_rms_db[f] <= silence_dbfs:
                     best_frame = f
                     break
-            end_sample = min(n, (best_frame + 1) * frame_len)
+            end_sample = min(max_end, (best_frame + 1) * frame_len)
             if end_sample <= start_sample:
                 end_sample = max_end
 
