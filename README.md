@@ -17,7 +17,7 @@
   <a href="README.md"><img src="https://img.shields.io/badge/LANG-ENGLISH-00FFCC?style=for-the-badge&labelColor=161B22" alt="English Documentation" /></a>
   <a href="README.fa.md"><img src="https://img.shields.io/badge/مستندات_فارسی-PERSIAN_DOCS-FFB84D?style=for-the-badge&labelColor=161B22" alt="مستندات فارسی نگاره" /></a>
   <a href="assets/video/negareh-intro.mp4"><img src="https://img.shields.io/badge/HD_VIDEO-WATCH_MP4-38BDF8?style=for-the-badge&labelColor=161B22" alt="Watch Full HD Intro Video" /></a>
-  <a href="#nextjs-15-architectural-pro-audio-daw-studio"><img src="https://img.shields.io/badge/WEB_STUDIO-NEXT.JS_15-F59E0B?style=for-the-badge&logo=nextdotjs&logoColor=F59E0B&labelColor=161B22" alt="Next.js 15 Studio" /></a>
+  <a href="#nextjs-16-studio"><img src="https://img.shields.io/badge/WEB_STUDIO-NEXT.JS_16-F59E0B?style=for-the-badge&logo=nextdotjs&logoColor=F59E0B&labelColor=161B22" alt="Next.js 16 Studio" /></a>
 </p>
 
 <!-- NATIONAL HERITAGE GOLDEN MILESTONE BANNER -->
@@ -64,7 +64,7 @@ Contributions are welcome! Start with a [good first issue](https://github.com/ar
 >
 > **Negareh (نگاره)** was commissioned in **1399 SH (2020–2021)** by the **Supreme Council of Education of Iran (شورای عالی آموزش و پرورش ایران)** as **Iran's first indigenous, 100% locally executed Persian Speech-to-Text (ASR) model**.
 >
-> Engineered to transcribe sensitive governmental, educational, and council sessions (such as budget hearings, technical-vocational policy meetings, and international school councils) **completely offline without any external cloud API**, Negareh v2.0 now pairs its battle-tested **Wav2Vec2-XLSR-53 CTC** acoustic model with a complete **Inference & Fine-Tuning CLI** and an interactive **Next.js 15 Persian ASR Studio**.
+> Engineered to transcribe sensitive governmental, educational, and council sessions (such as budget hearings, technical-vocational policy meetings, and international school councils) **completely offline without any external cloud API**, Negareh v2.0 now pairs its battle-tested **Wav2Vec2-XLSR-53 CTC** acoustic model with a complete **Inference & Fine-Tuning CLI** and an interactive **Next.js 16 Persian ASR Studio**.
 
 ---
 
@@ -87,12 +87,18 @@ Contributions are welcome! Start with a [good first issue](https://github.com/ar
 
 ---
 
-## Next.js 15 Architectural Pro-Audio DAW Studio
+## Next.js 16 Studio
 
 <div align="center">
-  <img src="assets/negareh-studio-ui.png" width="100%" alt="Negareh v2.0 Live Next.js 15 Architectural Pro-Audio Studio Screenshot" />
-  <p><sub>▲ Live capture of <strong>Negareh (نگاره) Next.js 15 Studio</strong> — Warm Editorial Ivory &amp; Deep Persian Lapis design system (with 1-click Midnight Lapis toggle), interactive Silence-Aware DAW Waveform Timeline, editable timestamped council minutes, SRT/VTT/TXT/JSON exporter, Fine-Tuning CLI Workbench, and 40-token Persian CTC Lab.</sub></p>
+  <img src="assets/negareh-studio-ui.png" width="100%" alt="Persian transcription workspace in Negareh Studio" />
 </div>
+
+Choose a file or record from your microphone, review playback, then select **Transcribe**. You can edit each timestamped segment and download TXT, SRT, WebVTT or JSON. The browser keeps media and edits in memory. Save recordings and transcripts before closing. The screenshot shows a test configuration.
+
+- Studio defaults to RMS segmentation and greedy decoding. Silero needs the **vad** extra. KenLM needs the **lm** extra and a local **NEGAREH_LM_PATH** in the server's environment. Restart the API after changing settings and refresh the status in Studio.
+- The API accepts **vad**, **decoder** and **beam_width** (1–500) at POST /api/transcribe. Local paths are server settings. GET /api/health reports file and package checks without loading weights.
+- The default API listens at **127.0.0.1:8090**. Set **NEGAREH_ORIGINS** for other browser origins and **NEXT_PUBLIC_NEGAREH_API** before building for another API address. A remote API receives your media. Keep sensitive recordings on a trusted local machine.
+- Browser preview depends on codecs. Install FFmpeg for recordings, video and compressed audio. Files of 24 MiB or more use playback without the waveform to limit browser memory. Cancelling a request stops the browser waiting. Server processing may finish independently.
 
 ---
 
@@ -184,15 +190,26 @@ negareh export --model-dir ./Model --checkpoint ./checkpoints/negareh-v2/best_mo
 negareh export --model-dir ./Model --checkpoint ./checkpoints/negareh-v2/best_model.pth --format int8 --out ./exports/negareh_int8.pth
 ```
 
-### 4. Launch the Next.js 15 Studio + FastAPI Server
+#### Check the environment and use pipes
+
+~~~bash
+negareh doctor
+negareh doctor --json
+echo "سلام، نگاره" | negareh normalize --plain
+negareh transcribe voice.wav --format srt --out - > captions.srt
+~~~
+
+Doctor exits with code 1 if local model files or speech dependencies are missing. It checks presence only. Inference requires a complete local model directory and never downloads missing weights. A checkpoint supplements the base model. The training command can still use a remote base model ID. For local training use --base-model ./Model.
+
+### 4. Launch the Next.js 16 Studio + FastAPI Server
 
 ```bash
 # Terminal 1 — Local Offline FastAPI Backend (port 8090)
 negareh serve --port 8090
 
-# Terminal 2 — Next.js 15 Persian ASR Studio (port 3020)
+# Terminal 2 — Next.js 16 Persian ASR Studio (port 3020)
 cd web
-npm install
+npm ci
 npm run dev
 # Open http://localhost:3020
 ```
